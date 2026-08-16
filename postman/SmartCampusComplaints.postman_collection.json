@@ -1,0 +1,809 @@
+{
+  "info": {
+    "name": "Smart Campus Complaints",
+    "description": "Smart Campus Complaint & Service Management System - API collection.\n\nBase URL: {{baseUrl}} (default http://localhost:8080)\n\n1. Run **Auth > Login** (or **Register**) to obtain a JWT. The response includes a token that is stored in the environment variable `token` automatically via a test script.\n2. All authenticated requests send `Authorization: Bearer {{token}}`.\n3. Different role tokens are needed for student/staff/admin endpoints - log in with the matching demo account.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "complaintId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staffId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "departmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (student)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"John Student\",\n    \"email\": \"john.student@campus.edu\",\n    \"phone\": \"9876543210\",\n    \"password\": \"Student@123\",\n    \"studentId\": \"STU2026001\",\n    \"department\": \"Computer Science\",\n    \"year\": \"2026\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Student self-registration (public)."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@campus.edu\",\n    \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login and obtain JWT. Test script stores the token.\n\nDemo accounts:\n- admin@campus.edu / Admin@123 (ADMIN)\n- staff1@campus.edu / Staff@123 (STAFF, from database.sql)\n- student1@campus.edu / Student@123 (STUDENT, from database.sql)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Student",
+      "item": [
+        {
+          "name": "Dashboard stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "dashboard"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create complaint",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "complaint",
+                  "value": "{\"title\":\"Broken projector\",\"description\":\"Projector in room 203 does not power on.\",\"location\":\"Block A, Room 203\",\"priority\":\"HIGH\",\"categoryId\":5}",
+                  "type": "text"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/complaints",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "complaints"]
+            },
+            "description": "Multipart: send the ComplaintRequest as a JSON part named `complaint` plus optional image files as `files`."
+          },
+          "response": []
+        },
+        {
+          "name": "My complaints",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/complaints/my?page=0&size=10&status=&priority=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "complaints", "my"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" },
+                { "key": "status", "value": "" },
+                { "key": "priority", "value": "" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Complaint detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/complaints/{{complaintId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "complaints", "{{complaintId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"comment\": \"Any update on this?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/complaints/{{complaintId}}/comments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "complaints", "{{complaintId}}", "comments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit feedback (resolved only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"rating\": 5,\n    \"comment\": \"Fixed quickly, thanks!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/complaints/{{complaintId}}/feedback",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "complaints", "{{complaintId}}", "feedback"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/notifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "notifications"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unread count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/notifications/unread-count",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "notifications", "unread-count"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark notification read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/notifications/1/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "notifications", "1", "read"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/notifications/read-all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "notifications", "read-all"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Staff",
+      "item": [
+        {
+          "name": "Dashboard stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "dashboard"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assigned complaints",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/complaints?page=0&size=10&status=&priority=&dateFrom=&dateTo=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "complaints"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" },
+                { "key": "status", "value": "" },
+                { "key": "priority", "value": "" },
+                { "key": "dateFrom", "value": "" },
+                { "key": "dateTo", "value": "" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update status (advance one step)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"toStatus\": \"IN_PROGRESS\",\n    \"comment\": \"Technician scheduled for tomorrow.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/complaints/{{complaintId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "complaints", "{{complaintId}}", "status"]
+            },
+            "description": "Staff can only move one step forward: SUBMITTED→ASSIGNED→IN_PROGRESS→RESOLVED→CLOSED."
+          },
+          "response": []
+        },
+        {
+          "name": "Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/notifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "notifications"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unread count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/notifications/unread-count",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "notifications", "unread-count"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark notification read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/notifications/1/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "notifications", "1", "read"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/staff/notifications/read-all",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "staff", "notifications", "read-all"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Dashboard stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "dashboard"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Complaints (search/filter)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/complaints?page=0&size=10&keyword=&status=&priority=&departmentId=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "complaints"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" },
+                { "key": "keyword", "value": "" },
+                { "key": "status", "value": "" },
+                { "key": "priority", "value": "" },
+                { "key": "departmentId", "value": "" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Complaint detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/complaints/{{complaintId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "complaints", "{{complaintId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign complaint",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"staffId\": {{staffId}},\n    \"departmentId\": {{departmentId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/complaints/{{complaintId}}/assign",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "complaints", "{{complaintId}}", "assign"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Override status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"toStatus\": \"CLOSED\",\n    \"comment\": \"Closed by admin.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/complaints/{{complaintId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "complaints", "{{complaintId}}", "status"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List students",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/students",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "students"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle student active",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/students/{{userId}}/toggle-active",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "students", "{{userId}}", "toggle-active"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List staff",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/staff",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "staff"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Amit Kumar\",\n    \"email\": \"amit.kumar@campus.edu\",\n    \"password\": \"Staff@123\",\n    \"phone\": \"9876500011\",\n    \"departmentId\": 2,\n    \"designation\": \"Technician\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/staff",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "staff"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update staff",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Amit Kumar\",\n    \"phone\": \"9876500011\",\n    \"departmentId\": 2,\n    \"designation\": \"Senior Technician\",\n    \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/staff/{{staffId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "staff", "{{staffId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle staff active",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/staff/{{staffId}}/toggle-active",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "staff", "{{staffId}}", "toggle-active"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete staff",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/staff/{{staffId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "staff", "{{staffId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List departments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/departments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "departments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create department",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Security\",\n    \"description\": \"Campus security services\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/departments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "departments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update department",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Security & Safety\",\n    \"description\": \"Campus security services\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/departments/{{departmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "departments", "{{departmentId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete department",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/departments/{{departmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "departments", "{{departmentId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "categories"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Sports\",\n    \"description\": \"Sports facility issues\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "categories"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Sports Facilities\",\n    \"description\": \"Sports facility issues\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "categories", "{{categoryId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "categories", "{{categoryId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "analytics"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Shared",
+      "item": [
+        {
+          "name": "Complaint categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/complaints/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "complaints", "categories"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
